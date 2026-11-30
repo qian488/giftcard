@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>贺卡工坊 · 快速做一张有心的电子贺卡</title>
+<style>
+:root{
+  --bg:#f7f4ef; --panel:#fff; --ink:#2c2a28; --muted:#8b857d;
+  --line:#e8e2d9; --brand:#d96d5c; --brand2:#e8a24a;
+  --shadow:0 18px 50px rgba(70,50,35,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  color:var(--ink);min-height:100vh;
+  background:
+    radial-gradient(1200px 600px at 8% -12%,#ffe9dc 0%,transparent 58%),
+    radial-gradient(1000px 520px at 100% 0%,#fff3d6 0%,transparent 55%),
+    var(--bg);
+}
+.app{max-width:1320px;margin:0 auto;padding:26px 28px 40px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:52px;height:52px;display:grid;place-items:center;font-size:26px;border-radius:16px;
+  background:linear-gradient(145deg,#fff,#fff5ec);box-shadow:var(--shadow);border:1px solid #fff}
+.brand h1{font-size:22px;margin:0;letter-spacing:.02em}
+.brand p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;
+  padding:10px 15px;font-size:13px;font-weight:600;cursor:pointer;transition:.16s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(60,40,30,.10);border-color:#d9cfc2}
+.btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-color:transparent;
+  box-shadow:0 8px 20px rgba(217,109,92,.28)}
+.layout{display:grid;grid-template-columns:360px minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border:1px solid #fff;
+  border-radius:20px;box-shadow:var(--shadow);padding:22px 20px}
+.group+.group{border-top:1px solid var(--line);margin-top:22px;padding-top:20px}
+.group h2{font-size:13px;letter-spacing:.06em;margin:0 0 14px;color:#6d665e;font-weight:700}
+.tpl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.tpl{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 4px 10px;text-align:center;
+  cursor:pointer;transition:.16s}
+.tpl:hover{border-color:#e4b7a8;transform:translateY(-1px)}
+.tpl.on{border-color:var(--brand);background:#fff7f3;box-shadow:inset 0 0 0 1px var(--brand)}
+.tpl span{font-size:24px;display:block;line-height:1.2}
+.tpl small{display:block;font-size:12px;margin-top:6px;color:#6d665e}
+.theme-row{display:flex;gap:10px;flex-wrap:wrap}
+.theme{width:46px;height:46px;border-radius:50%;cursor:pointer;border:2px solid #fff;
+  box-shadow:0 0 0 1px var(--line);position:relative;transition:.16s}
+.theme:hover{transform:scale(1.06)}
+.theme.on{box-shadow:0 0 0 2px var(--brand)}
+.theme.on::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:#fff;
+  font-size:16px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+label{display:block;font-size:12px;color:#6d665e;font-weight:600;margin-bottom:13px}
+label>input[type=text],label>input:not([type]),label>textarea,label>input[type=date]{
+  display:block;width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  font:inherit;font-size:14px;color:var(--ink);background:#fff;outline:none;transition:.16s;resize:vertical}
+label>input:focus,label>textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(217,109,92,.12)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.emoji-row{display:flex;gap:7px;margin-top:7px}
+.emoji{width:38px;height:38px;display:grid;place-items:center;font-size:20px;border-radius:10px;
+  border:1px solid var(--line);background:#fff;cursor:pointer;transition:.16s}
+.emoji:hover{transform:translateY(-2px)}
+.emoji.on{border-color:var(--brand);background:#fff5f1;box-shadow:0 0 0 1px var(--brand)}
+.switch{display:flex;align-items:center;gap:9px;font-size:13px;color:#6d665e;cursor:pointer;margin:4px 0 0}
+.switch input{width:16px;height:16px;accent-color:var(--brand)}
+.preview{background:rgba(255,255,255,.5);border:1px solid #fff;border-radius:20px;
+  box-shadow:var(--shadow);padding:20px 22px 24px}
+.preview-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;
+  font-weight:700;color:#6d665e;margin-bottom:18px}
+.hint{font-weight:400;font-size:12px;color:#a29b92}
+.preview-foot{text-align:center;font-size:12px;color:#a29b92;margin-top:22px}
+.stage{position:relative;width:100%;max-width:820px;margin:0 auto}
+.stage .card{box-shadow:0 34px 70px -26px rgba(70,45,30,.45),inset 0 0 0 1px rgba(255,255,255,.35)}
+.music-btn{position:absolute;right:14px;top:14px;z-index:5;border:1px solid rgba(255,255,255,.5);
+  background:rgba(255,255,255,.28);backdrop-filter:blur(6px);color:inherit;border-radius:999px;
+  padding:7px 13px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:.16s}
+.music-btn:hover{background:rgba(255,255,255,.55)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(40,32,28,.42);backdrop-filter:blur(4px);
+  display:grid;place-items:center;padding:20px}
+.modal[hidden]{display:none}
+.modal-box{background:#fff;border-radius:20px;max-width:560px;width:100%;padding:26px 28px;
+  box-shadow:0 30px 80px rgba(0,0,0,.22);max-height:86vh;overflow:auto}
+.modal-box h3{margin:0 0 8px;font-size:19px}
+.modal-box p{font-size:13px;line-height:1.75;color:#6d665e;margin:8px 0}
+.modal-box .linkbox{display:flex;gap:8px;margin:14px 0}
+.modal-box input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  font:inherit;font-size:12px;color:#6d665e;background:#faf8f5}
+.way{border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-top:10px}
+.way b{font-size:13px}
+.way p{margin:5px 0 0;font-size:12.5px}
+.modal-foot{display:flex;justify-content:flex-end;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:#2c2a28;color:#fff;
+  padding:11px 20px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:80}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.receiver-body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:22px;padding:30px 20px;background:
+    radial-gradient(900px 500px at 10% 0%,#ffe9dc 0%,transparent 60%),
+    radial-gradient(900px 500px at 100% 100%,#fff3d6 0%,transparent 60%),#f7f4ef}
+.receiver-body .stage{width:min(92vw,860px)}
+.receiver-body .tip{font-size:12px;color:#a29b92;margin:0}
+.back-btn{position:fixed;left:20px;top:20px;border:1px solid var(--line);background:#fff;border-radius:10px;
+  padding:9px 14px;font:inherit;font-size:12px;cursor:pointer;box-shadow:var(--shadow)}
+@media(max-width:900px){
+  .app{padding:18px 14px 30px}
+  .layout{grid-template-columns:1fr}
+  .actions{width:100%}
+  .actions .btn{flex:1}
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">✉️</span>
+      <div><h1>贺卡工坊</h1><p>挑个模板，写句话，送给重要的人</p></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btnGuide">三种送法</button>
+      <button class="btn" id="btnHtml">导出贺卡文件</button>
+      <button class="btn" id="btnLink">分享链接</button>
+      <button class="btn primary" id="btnPng">下载图片</button>
+    </div>
+  </header>
+  <main class="layout">
+    <aside class="panel">
+      <section class="group">
+        <h2>1 · 选场合</h2>
+        <div class="tpl-grid" id="tplGrid"></div>
+      </section>
+      <section class="group">
+        <h2>2 · 选配色</h2>
+        <div class="theme-row" id="themeRow"></div>
+      </section>
+      <section class="group">
+        <h2>3 · 写内容</h2>
+        <label>收件人<input id="inRecipient" type="text" maxlength="30" placeholder="亲爱的你"></label>
+        <label>祝福语<textarea id="inMessage" rows="5" maxlength="300" placeholder="写点真心话…"></textarea></label>
+        <div class="two">
+          <label>署名<input id="inSender" type="text" maxlength="30" placeholder="你的朋友"></label>
+          <label>日期<input id="inDate" type="date"></label>
+        </div>
+        <label>小装饰<div class="emoji-row" id="emojiRow"></div></label>
+        <label class="switch"><input type="checkbox" id="inMusic" checked><span>带上背景音乐（好友打开后点播放）</span></label>
+      </section>
+    </aside>
+    <section class="preview">
+      <div class="preview-head"><span>实时预览</span><span class="hint">点贺卡上的 ♪ 可试听</span></div>
+      <div class="stage" id="previewStage"></div>
+      <div class="preview-foot">做好了？用顶部按钮送出去</div>
+    </section>
+  </main>
+</div>
+
+<div class="receiver" id="receiver" hidden></div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box" id="modalBox"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ---------- 模板数据 ---------- */
+const T = {
+  birthday:{
+    label:'生日',icon:'🎂',eyebrow:'HAPPY BIRTHDAY',title:'生日快乐',
+    msg:'愿你岁岁常欢愉，年年皆胜意。\n新的一岁，所求皆如愿，所行化坦途。',
+    emoji:'🎂',particle:'confetti',tune:'birthday',
+    themes:[
+      {id:'peach',name:'蜜桃',a:'#fff4ea',b:'#ffd9c6',c:'#ffb3a7',ink:'#7a3b32',accent:'#e8705f'},
+      {id:'mint', name:'薄荷',a:'#f0fbf4',b:'#cdf0dd',c:'#a2e0c2',ink:'#235b47',accent:'#35a577'},
+      {id:'night',name:'星夜',a:'#2a2350',b:'#4d3a7d',c:'#7d5fb5',ink:'#fff6e8',accent:'#ffd166'}
+    ]
+  },
+  christmas:{
+    label:'圣诞',icon:'🎄',eyebrow:'MERRY CHRISTMAS',title:'圣诞快乐',
+    msg:'愿这个冬天，有雪花、有灯火，\n也有一个惦记你到深夜的人。',
+    emoji:'🎄',particle:'snow',tune:'christmas',
+    themes:[
+      {id:'pine',name:'松林',a:'#f2fbf6',b:'#cdebd9',c:'#a7d9bd',ink:'#174534',accent:'#c0392b'},
+      {id:'red', name:'红莓',a:'#fff1ee',b:'#ffd2ca',c:'#e8a09a',ink:'#6d2b26',accent:'#b93b32'},
+      {id:'gold',name:'金夜',a:'#292b23',b:'#4a4a2f',c:'#7a6b3a',ink:'#fff8e2',accent:'#e8c46a'}
+    ]
+  },
+  newyear:{
+    label:'新年',icon:'🎊',eyebrow:'HAPPY NEW YEAR',title:'新年快乐',
+    msg:'旧岁千般皆如意，新年万事定称心。\n愿你奔赴热爱，岁岁有回响。',
+    emoji:'🎊',particle:'star',tune:'newyear',
+    themes:[
+      {id:'gold', name:'鎏金',a:'#fff8e6',b:'#ffe6a8',c:'#f5c66b',ink:'#6b4a12',accent:'#c8901f'},
+      {id:'night',name:'深蓝',a:'#1f2450',b:'#343a7a',c:'#5a53a8',ink:'#fff6e0',accent:'#ffd76a'},
+      {id:'rose', name:'胭脂',a:'#fff0f2',b:'#ffd0da',c:'#f5a8bd',ink:'#7a2b45',accent:'#d9557c'}
+    ]
+  },
+  thanks:{
+    label:'感谢',icon:'💐',eyebrow:'THANK YOU',title:'谢谢你',
+    msg:'谢谢你在我身边，\n把平凡的日子都过得闪闪发光。',
+    emoji:'💐',particle:'petal',tune:'thanks',
+    themes:[
+      {id:'cream',name:'奶油',a:'#fffaf0',b:'#f6e7c8',c:'#e9d0a3',ink:'#5c4526',accent:'#b98a3e'},
+      {id:'sage', name:'鼠尾草',a:'#f3f8ee',b:'#dbead0',c:'#b9d5a8',ink:'#33502c',accent:'#6f9b52'},
+      {id:'lilac',name:'丁香',a:'#f8f2ff',b:'#e4d6f5',c:'#cbb2e8',ink:'#4b3363',accent:'#9a6dc4'}
+    ]
+  },
+  love:{
+    label:'心意',icon:'💝',eyebrow:'JUST FOR YOU',title:'送给你',
+    msg:'遇见你之后，\n连普通的一天都变成了值得纪念的日子。',
+    emoji:'💝',particle:'heart',tune:'love',
+    themes:[
+      {id:'blush',name:'蜜粉',a:'#fff1f3',b:'#ffd1da',c:'#f7a9bc',ink:'#7a2d43',accent:'#d95375'},
+      {id:'wine', name:'酒红',a:'#2f1b28',b:'#5c2c42',c:'#8c4a63',ink:'#fff0f4',accent:'#ff9ab5'},
+      {id:'sky',  name:'晴空',a:'#eef7ff',b:'#d0e6ff',c:'#a9ccf5',ink:'#274b70',accent:'#5a8ec4'}
+    ]
+  },
+  general:{
+    label:'祝福',icon:'🌟',eyebrow:'BEST WISHES',title:'一切顺利',
+    msg:'愿你所到之处，皆有风景；\n愿你想做的事，都慢慢成真。',
+    emoji:'🌟',particle:'star',tune:'general',
+    themes:[
+      {id:'sun',   name:'暖阳',a:'#fff7e8',b:'#ffe3b0',c:'#ffc97a',ink:'#6d4a15',accent:'#e29a25'},
+      {id:'ocean', name:'海盐',a:'#eef9fb',b:'#c8e8ef',c:'#96d2e0',ink:'#1f5260',accent:'#3f97ab'},
+      {id:'plum',  name:'莓紫',a:'#f7f0ff',b:'#e0d0f2',c:'#c3a8e6',ink:'#4a3363',accent:'#8d62bd'}
+    ]
+  }
+};
+const EMOJIS = {
+  birthday:['🎂','🎈','🎁','🥳','✨'], christmas:['🎄','⛄','🎁','🔔','🌟'],
+  newyear:['🎊','🏮','✨','🧧','🎆'], thanks:['💐','🌷','🌻','🍀','🤍'],
+  love:['💝','❤️','🌹','💌','🫶'], general:['🌟','🍀','🌈','☀️','💫']
+};
+
+/* ---------- 贺卡样式（预览与导出共用） ---------- */
+const CARD_CSS = `
+.card{position:relative;width:100%;aspect-ratio:8/5.2;border-radius:22px;overflow:hidden;
+  background:linear-gradient(135deg,var(--a) 0%,var(--b) 52%,var(--c) 100%);color:var(--ink);
+  display:flex;isolation:isolate;container-type:inline-size}
+.card .orb{position:absolute;border-radius:50%;pointer-events:none}
+.card .o1{width:46%;aspect-ratio:1;left:-14%;top:-28%;background:rgba(255,255,255,.20)}
+.card .o2{width:34%;aspect-ratio:1;right:-10%;bottom:-24%;background:rgba(255,255,255,.14)}
+.card .inner{position:relative;z-index:2;margin:auto 8%;width:84%}
+.card .eyebrow{font-size:2.05cqw;letter-spacing:.42em;font-weight:700;opacity:.68}
+.card .title{font-size:7.4cqw;font-weight:800;letter-spacing:.06em;line-height:1.12;margin:1.4cqw 0 0}
+.card .rule{display:flex;align-items:center;gap:1.4cqw;width:34%;margin:2.6cqw 0 2.4cqw}
+.card .rule i{flex:1;height:1px;background:currentColor;opacity:.32}
+.card .rule b{font-size:1.9cqw;opacity:.6;font-weight:400}
+.card .to{font-size:2.75cqw;font-weight:700;margin-bottom:1.3cqw}
+.card .msg{font-size:2.55cqw;line-height:1.78;letter-spacing:.01em}
+.card .foot{margin-top:2.6cqw;text-align:right;font-size:2.3cqw;opacity:.88}
+.card .foot .date{font-size:1.8cqw;letter-spacing:.12em;opacity:.7;margin-top:.6cqw}
+.card .emoji{position:absolute;right:5.5%;bottom:5%;font-size:13cqw;z-index:1;
+  filter:drop-shadow(0 6px 14px rgba(0,0,0,.13));line-height:1}
+.card .fx{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+`;
+(function(){const s=document.createElement('style');s.textContent=CARD_CSS;document.head.appendChild(s);})();
+
+/* ---------- 工具函数 ---------- */
+const $ = id => document.getElementById(id);
+const esc = v => String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = d => d ? d.replace(/-/g,' . ') : '';
+const themeOf = t => { const k=T[t]||T.birthday; return k.themes.find(x=>x.id===S.theme)||k.themes[0]; };
+function toast(msg){ const el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),2200); }
+function download(href,name){ const a=document.createElement('a');a.href=href;a.download=name;document.body.appendChild(a);a.click();a.remove(); }
+function hexA(hex,a){ const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; }
+function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();}
+function wrap(x,text,maxW){
+  const out=[];
+  String(text).split('\n').forEach(p=>{
+    let line='';
+    for(const ch of p){ if(x.measureText(line+ch).width>maxW&&line){out.push(line);line=ch;} else line+=ch; }
+    out.push(line);
+  });
+  return out;
+}
+function spaced(x,text,X,Y,gap){ let cx=X; for(const ch of text){x.fillText(ch,cx,Y);cx+=x.measureText(ch).width+gap;} }
+
+/* ---------- 状态 ---------- */
+const today = (()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;})();
+const S = {template:'birthday',theme:'peach',recipient:'',message:T.birthday.msg,sender:'',date:today,music:true,emoji:T.birthday.emoji};
+
+/* ---------- 贺卡内容（预览 / 导出共用） ---------- */
+function cardHTML(s){
+  const t=T[s.template]||T.birthday, th=t.themes.find(v=>v.id===s.theme)||t.themes[0];
+  const raw=s.message||t.msg;
+  const len=raw.length;
+  const msgStyle=len>210?'font-size:1.85cqw;line-height:1.6':len>150?'font-size:2.05cqw;line-height:1.68':len>90?'font-size:2.3cqw':'';
+  const msg=raw.split('\n').map(esc).join('<br>');
+  const date=s.date?`<div class="date">${esc(fmtDate(s.date))}</div>`:'';
+  return `<div class="card" style="--a:${th.a};--b:${th.b};--c:${th.c};--ink:${th.ink};--accent:${th.accent}">
+    <div class="orb o1"></div><div class="orb o2"></div>
+    <div class="inner">
+      <div class="eyebrow">${esc(t.eyebrow)}</div>
+      <div class="title">${esc(t.title)}</div>
+      <div class="rule"><i></i><b>✦</b><i></i></div>
+      <div class="to">致 ${esc(s.recipient||'亲爱的你')}：</div>
+      <div class="msg"${msgStyle?` style="${msgStyle}"`:''}>${msg}</div>
+      <div class="foot"><div class="sign">${esc(s.sender||'你的朋友')}</div>${date}</div>
+    </div>
+    <div class="emoji">${esc(s.emoji||t.emoji)}</div>
+    <canvas class="fx"></canvas>
+  </div>`;
+}
+
+/* 自包含运行时：粒子动画 + Web Audio 音乐。不引用外部变量，可 toString 后嵌入导出文件。 */
+function cardRuntime(stage,cfg){
+  if(!stage)return;
+  const cv=stage.querySelector('.fx'); if(!cv)return;
+  const ctx=cv.getContext('2d'), DPR=Math.min(window.devicePixelRatio||1,2);
+  let W=0,H=0,raf=0,parts=[],tick=0,playing=false,ac=null,timer=null,btn=null;
+  const MELODIES={
+    birthday:[[64,.45],[64,.45],[65,.9],[64,.9],[67,.9],[62,1.8]],
+    christmas:[[76,.45],[76,.45],[76,.9],[76,.45],[76,.45],[76,.9],[76,.45],[79,.45],[72,.9],[74,.45],[76,1.6]],
+    newyear:[[72,.5],[76,.5],[79,.5],[84,1],[79,.5],[84,1]],
+    thanks:[[67,.6],[71,.6],[74,.6],[72,1.2],[67,.6],[71,1.4]],
+    love:[[69,.6],[72,.6],[76,.8],[74,.6],[72,1.4]],
+    general:[[60,.5],[64,.5],[67,.5],[72,1],[67,.5],[64,1]]
+  };
+  function note(m,d){
+    if(!ac)return;
+    const t0=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+    o.type='sine';o.frequency.value=440*Math.pow(2,(m-69)/12);
+    g.gain.setValueAtTime(0,t0);
+    g.gain.linearRampToValueAtTime(.10,t0+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,t0+d*.92);
+    o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+d);
+  }
+  function loop(){
+    if(!playing)return;
+    const seq=MELODIES[cfg.tune]||MELODIES.general;
+    const cur=seq[tick%seq.length];note(cur[0],cur[1]);tick++;
+    timer=setTimeout(loop,cur[1]*1000);
+  }
+  function toggle(){
+    if(playing){playing=false;clearTimeout(timer);if(btn)btn.textContent='♪ 播放音乐';return;}
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC){if(btn)btn.textContent='浏览器不支持音乐';return;}
+    ac=ac||new AC();ac.resume();playing=true;
+    if(btn)btn.textContent='❚❚ 暂停音乐';loop();
+  }
+  if(cfg.music){
+    btn=document.createElement('button');btn.type='button';btn.className='music-btn';
+    btn.textContent='♪ 播放音乐';btn.addEventListener('click',toggle);stage.appendChild(btn);
+  }
+  function spawn(){
+    const kind=cfg.particle||'confetti';
+    const colors=['#ff8a80','#ffd166','#8bd3a0','#8ecae6','#c792ea','#ffffff'];
+    const n=kind==='snow'?70:kind==='star'?55:80;
+    parts=Array.from({length:n},()=>({
+      x:Math.random()*W,y:-Math.random()*H,
+      r:(kind==='snow'?1.5:3)+Math.random()*(kind==='snow'?3:6),
+      vy:.4+Math.random()*1.2,vx:(Math.random()-.5)*1.2,
+      rot:Math.random()*6.28,vr:(Math.random()-.5)*.12,
+      c:colors[(Math.random()*colors.length)|0],kind:kind
+    }));
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(const p of parts){
+      p.y+=p.vy;p.x+=p.vx+Math.sin(p.y*.01+p.rot)*.3;p.rot+=p.vr;
+      if(p.y>H+20){p.y=-20;p.x=Math.random()*W;}
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.globalAlpha=.78;
+      if(p.kind==='snow'){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,p.r,0,6.28);ctx.fill();}
+      else if(p.kind==='star'){
+        ctx.fillStyle=p.c;ctx.beginPath();
+        for(let i=0;i<5;i++){
+          const a=i*1.2566-1.5708;ctx.lineTo(Math.cos(a)*p.r*1.8,Math.sin(a)*p.r*1.8);
+          const b=a+.628;ctx.lineTo(Math.cos(b)*p.r*.7,Math.sin(b)*p.r*.7);
+        }
+        ctx.closePath();ctx.fill();
+      }else if(p.kind==='heart'){ctx.fillStyle=p.c;ctx.font=(p.r*4)+'px serif';ctx.fillText('♥',0,0);}
+      else if(p.kind==='petal'){ctx.fillStyle=p.c;ctx.beginPath();ctx.ellipse(0,0,p.r*1.5,p.r*.7,0,0,6.28);ctx.fill();}
+      else{ctx.fillStyle=p.c;ctx.fillRect(-p.r,-p.r*.6,p.r*2,p.r*1.2);}
+      ctx.restore();
+    }
+    raf=requestAnimationFrame(draw);
+  }
+  function resize(){
+    const r=stage.getBoundingClientRect();
+    W=cv.width=Math.max(1,Math.round(r.width*DPR));
+    H=cv.height=Math.max(1,Math.round(r.height*DPR));
+    spawn();
+  }
+  resize();
+  if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);
+  else window.addEventListener('resize',resize);
+  draw();
+  return function stop(){cancelAnimationFrame(raf);playing=false;clearTimeout(timer);};
+}
+
+/* ---------- Canvas 绘制（导出 PNG，不依赖任何库） ---------- */
+function paintCard(cv,s){
+  cv.width=1600;cv.height=1040;
+  const x=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const t=T[s.template]||T.birthday, th=t.themes.find(v=>v.id===s.theme)||t.themes[0];
+  const g=x.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,th.a);g.addColorStop(.52,th.b);g.addColorStop(1,th.c);
+  rr(x,0,0,W,H,48);x.fillStyle=g;x.fill();
+  x.save();x.globalAlpha=.18;x.fillStyle='#fff';x.beginPath();x.arc(-120,-180,520,0,6.28);x.fill();x.restore();
+  x.save();x.globalAlpha=.12;x.fillStyle='#fff';x.beginPath();x.arc(W+100,H+160,420,0,6.28);x.fill();x.restore();
+  rr(x,34,34,W-68,H-68,30);x.strokeStyle=hexA(th.accent,.45);x.lineWidth=3;x.stroke();
+  const font='"PingFang SC","Microsoft YaHei",sans-serif';
+  x.textBaseline='top';x.fillStyle=th.ink;
+  x.globalAlpha=.68;x.font='700 30px '+font;spaced(x,t.eyebrow.toUpperCase(),140,150,13);x.globalAlpha=1;
+  x.font='800 118px '+font;x.fillText(t.title,136,205);
+  x.strokeStyle=hexA(th.ink,.32);x.lineWidth=2;x.beginPath();x.moveTo(140,382);x.lineTo(520,382);x.stroke();
+  x.fillStyle=th.accent;x.font='36px serif';x.fillText('✦',542,356);
+  x.fillStyle=th.ink;x.font='700 48px '+font;x.fillText('致 '+(s.recipient||'亲爱的你')+'：',140,430);
+  const raw=s.message||t.msg;
+  const fsz=raw.length>210?28:raw.length>150?32:raw.length>90?37:44;
+  const lh=Math.round(fsz*1.62);
+  x.font=fsz+'px '+font;
+  const lines=wrap(x,raw,W-330);
+  const startY=505, maxLines=Math.max(1,Math.floor((H-190-startY)/lh));
+  const shown=lines.slice(0,maxLines);
+  if(lines.length>maxLines)shown[maxLines-1]=shown[maxLines-1].slice(0,-1)+'…';
+  shown.forEach((ln,i)=>x.fillText(ln,140,startY+i*lh));
+  x.textAlign='right';x.fillStyle=th.ink;x.globalAlpha=.88;
+  x.font='700 40px '+font;x.fillText(s.sender||'你的朋友',W-140,H-160);
+  if(s.date){x.globalAlpha=.65;x.font='30px '+font;x.fillText(fmtDate(s.date),W-140,H-106);}
+  x.globalAlpha=1;x.textAlign='left';
+  x.font='190px serif';x.fillText(s.emoji||t.emoji,W-330,H-360);
+}
+
+/* ---------- 编码 / 解码 ---------- */
+function encodeState(s){
+  const arr=[s.template,s.theme,s.recipient,s.message,s.sender,s.date,s.music?1:0,s.emoji];
+  const bytes=new TextEncoder().encode(JSON.stringify(arr));
+  let bin='';for(const b of bytes)bin+=String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function decodeState(str){
+  const b64=str.replace(/-/g,'+').replace(/_/g,'/');
+  const bin=atob(b64);
+  const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  const a=JSON.parse(new TextDecoder().decode(bytes));
+  return {template:a[0],theme:a[1],recipient:a[2],message:a[3],sender:a[4],date:a[5],music:!!a[6],emoji:a[7]};
+}
+
+/* ---------- 界面渲染 ---------- */
+function renderControls(){
+  $('tplGrid').innerHTML=Object.keys(T).map(k=>
+    `<div class="tpl ${S.template===k?'on':''}" data-t="${k}"><span>${T[k].icon}</span><small>${T[k].label}</small></div>`).join('');
+  const t=T[S.template];
+  $('themeRow').innerHTML=t.themes.map(v=>
+    `<div class="theme ${S.theme===v.id?'on':''}" data-th="${v.id}" title="${v.name}" style="background:linear-gradient(135deg,${v.a},${v.c})"></div>`).join('');
+  $('emojiRow').innerHTML=EMOJIS[S.template].map(v=>
+    `<div class="emoji ${S.emoji===v?'on':''}" data-em="${v}">${v}</div>`).join('');
+}
+function renderPreview(){
+  const stage=$('previewStage');
+  stage.innerHTML=cardHTML(S);
+  cardRuntime(stage,{tune:T[S.template].tune,particle:T[S.template].particle,music:S.music,emoji:S.emoji});
+}
+function syncInputs(){
+  $('inRecipient').value=S.recipient; $('inMessage').value=S.message;
+  $('inSender').value=S.sender; $('inDate').value=S.date; $('inMusic').checked=S.music;
+}
+
+/* ---------- 导出 ---------- */
+function buildStandalone(s){
+  const t=T[s.template]||T.birthday;
+  const cfg={tune:t.tune,particle:t.particle,music:s.music,emoji:s.emoji};
+  const title=esc((s.recipient||'好友')+'，这是给你的贺卡');
+  return `<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${title}</title>\n<style>${CARD_CSS}
+.receiver-body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:30px 18px;
+ background:radial-gradient(900px 500px at 10% 0%,#ffe9dc 0%,transparent 60%),radial-gradient(900px 500px at 100% 100%,#fff3d6 0%,transparent 60%),#f7f4ef}
+.receiver-body .stage{width:min(92vw,880px)}
+.tip{font-size:12px;color:#a29b92;margin:0}
+.music-btn{position:absolute;right:14px;top:14px;z-index:5;border:1px solid rgba(255,255,255,.5);
+ background:rgba(255,255,255,.28);backdrop-filter:blur(6px);color:inherit;border-radius:999px;
+ padding:7px 13px;font:600 12px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+</style>\n</head>\n<body class="receiver-body">\n<div class="stage" id="stage">${cardHTML(s)}</div>\n<p class="tip">点一下 ♪ ，让这张卡有声有色</p>\n<script>\nconst CFG=${JSON.stringify(cfg)};\n(${cardRuntime.toString()})(document.getElementById('stage'),CFG);\n<\/script>\n</body>\n</html>`;
+}
+function downloadHtml(){
+  const s=buildStandalone(S);
+  download(URL.createObjectURL(new Blob([s],{type:'text/html;charset=utf-8'})),
+    `${T[S.template].label}贺卡-${S.recipient||'好友'}.html`);
+  toast('贺卡文件已下载，发给好友即可打开');
+}
+function downloadPng(){
+  const cv=document.createElement('canvas');
+  paintCard(cv,S);
+  cv.toBlob(blob=>{
+    download(URL.createObjectURL(blob),`${T[S.template].label}贺卡-${S.recipient||'好友'}.png`);
+    toast('图片已下载，可直接发到微信 / QQ');
+  },'image/png');
+}
+
+/* ---------- 弹窗 ---------- */
+function openModal(html){ $('modalBox').innerHTML=html; $('modal').hidden=false; }
+function closeModal(){ $('modal').hidden=true; }
+const WAY_HTML=`
+<h3>把贺卡送给好友的三种方式</h3>
+<p>三种都能用，按你和好友的沟通场景挑一个就行。</p>
+<div class="way"><b>① 下载图片 · 最通用</b><p>导出 PNG，微信、QQ、邮件直接当图片发。对方不用装任何东西，缺点是没有动画和音乐。</p></div>
+<div class="way"><b>② 导出贺卡文件 · 最有仪式感</b><p>得到一个 HTML 文件，发给好友双击打开：渐变、粒子动画、点一下还能播放旋律。完全离线，不依赖网络。</p></div>
+<div class="way"><b>③ 分享链接 · 最适合群发</b><p>把本页放到任意静态托管，复制生成的链接发给好友，对方打开即见专属贺卡。内容编码在链接里，无需后端、不会过期。</p></div>
+<div class="modal-foot"><button class="btn primary" data-close>知道了</button></div>`;
+$('btnGuide').onclick=()=>openModal(WAY_HTML);
+$('btnHtml').onclick=downloadHtml;
+$('btnPng').onclick=downloadPng;
+$('btnLink').onclick=()=>{
+  const code=encodeState(S);
+  const url=location.href.split('#')[0]+'#c='+code;
+  openModal(`<h3>分享链接</h3>
+  <p>链接里已经编码了贺卡的全部内容（文字、配色、装饰、音乐开关），好友打开就能看到这张专属贺卡。</p>
+  <div class="linkbox"><input id="linkInput" readonly value="${esc(url)}"><button class="btn primary" id="copyLink">复制</button></div>
+  <p><b>注意：</b>如果这是本地打开的 file:// 地址，链接只有你自己能打开。想发给好友，先把本页上传到任意静态托管（GitHub Pages、Vercel、对象存储等），再从 https 地址生成链接即可，不需要数据库。</p>
+  <div class="modal-foot"><button class="btn" data-close>关闭</button></div>`);
+  $('copyLink').onclick=async()=>{
+    try{ await navigator.clipboard.writeText(url); }
+    catch(e){ $('linkInput').select(); document.execCommand('copy'); }
+    toast('链接已复制');
+  };
+};
+$('modal').addEventListener('click',e=>{
+  if(e.target===$('modal')||e.target.hasAttribute('data-close'))closeModal();
+});
+
+/* ---------- 事件绑定 ---------- */
+$('tplGrid').addEventListener('click',e=>{
+  const el=e.target.closest('[data-t]'); if(!el)return;
+  const old=T[S.template];
+  S.template=el.dataset.t; S.theme=T[S.template].themes[0].id; S.emoji=T[S.template].emoji;
+  if(!S.message||S.message===old.msg) S.message=T[S.template].msg;
+  renderControls();syncInputs();renderPreview();
+});
+$('themeRow').addEventListener('click',e=>{
+  const el=e.target.closest('[data-th]');if(!el)return;
+  S.theme=el.dataset.th;renderControls();renderPreview();
+});
+$('emojiRow').addEventListener('click',e=>{
+  const el=e.target.closest('[data-em]');if(!el)return;
+  S.emoji=el.dataset.em;renderControls();renderPreview();
+});
+[['inRecipient','recipient'],['inMessage','message'],['inSender','sender'],['inDate','date']].forEach(([id,key])=>{
+  $(id).addEventListener('input',e=>{S[key]=e.target.value;renderPreview();});
+});
+$('inMusic').addEventListener('change',e=>{S.music=e.target.checked;renderPreview();});
+
+/* ---------- 收卡模式 ---------- */
+function enterReceiver(s){
+  $('app').hidden=true;
+  const box=$('receiver');box.hidden=false;box.className='receiver-body';box.style.cssText='position:fixed;inset:0;overflow:auto;width:100%;height:100%';
+  box.innerHTML=`<button class="back-btn" id="backBtn">← 我也要做一张</button>
+    <div class="stage" id="receiveStage">${cardHTML(s)}</div>
+    <p class="tip">点一下 ♪ ，让这张卡有声有色</p>`;
+  cardRuntime($('receiveStage'),{
+    tune:T[s.template].tune,particle:T[s.template].particle,music:s.music,emoji:s.emoji
+  });
+  $('backBtn').onclick=()=>{location.hash='';location.reload();};
+}
+
+/* ---------- 启动 ---------- */
+const m=location.hash.match(/[#&]c=([^&]+)/);
+if(m){
+  try{ enterReceiver(decodeState(m[1])); }
+  catch(err){ console.warn('贺卡链接解析失败',err); renderControls();syncInputs();renderPreview(); }
+}else{
+  renderControls();syncInputs();renderPreview();
+}
+</script>
+</body>
+</html>
